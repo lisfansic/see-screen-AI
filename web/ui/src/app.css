@@ -1,0 +1,97 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg-root:       #f7f7f5;
+  --bg-default:    #f2f2ef;
+  --bg-elevated:   #ffffff;
+  --bg-surface:    #ffffff;
+  --bg-glass:      rgba(247, 247, 245, 0.88);
+
+  --border:        rgba(0, 0, 0, 0.06);
+  --border-hover:  rgba(0, 0, 0, 0.10);
+  --border-focus:  rgba(13, 148, 136, 0.50);
+
+  --accent:        #0D9488;
+  --accent-strong: #0F766E;
+  --accent-subtle: rgba(13, 148, 136, 0.08);
+  --accent-glow:   rgba(13, 148, 136, 0.15);
+  --accent-orange: #EA580C;
+  --accent-pink:   #DB2777;
+  --accent-green:  #16A34A;
+  --accent-amber:  #D97706;
+  --accent-red:    #DC2626;
+
+  --text-primary:  #171717;
+  --text-secondary:#525252;
+  --text-muted:    #8c8c8c;
+
+  --shadow-sm:     0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md:     0 4px 16px rgba(0, 0, 0, 0.06);
+  --shadow-lg:     0 8px 32px rgba(0, 0, 0, 0.08);
+
+  --font-body:     'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono:     'JetBrains Mono', ui-monospace, monospace;
+
+  --radius-sm:     6px;
+  --radius-md:     10px;
+  --radius-lg:     16px;
+  --radius-xl:     24px;
+  --radius-full:   9999px;
+
+  --ease-out:      cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out:   cubic-bezier(0.4, 0, 0.2, 1);
+
+  --sidebar-width: 280px;
+}
+
+html {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  background: var(--bg-root);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color-scheme: light;
+}
+
+body { min-height: 100vh; }
+
+button {
+  font-family: inherit; font-size: inherit; color: inherit;
+  cursor: pointer; border: none; background: none;
+  min-height: 44px; min-width: 44px;
+  transition: transform 150ms var(--ease-out), opacity 150ms var(--ease-out);
+}
+button:active:not(:disabled) { transform: scale(0.97); }
+
+input, textarea {
+  font-family: inherit; font-size: inherit; color: inherit;
+}
+
+a, button, [role="button"] { cursor: pointer; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.12); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.2); }
+
+::selection { background: rgba(13, 148, 136, 0.2); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+  }
+}

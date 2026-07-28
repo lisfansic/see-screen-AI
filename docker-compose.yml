@@ -1,0 +1,83 @@
+services:
+  capture:
+    build:
+      context: .
+      dockerfile: capture/Dockerfile
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - CAPTURE_INTERVAL=${CAPTURE_INTERVAL:-5}
+      - PHASH_THRESHOLD=${PHASH_THRESHOLD:-8}
+      - HIST_THRESHOLD=${HIST_THRESHOLD:-0.95}
+      - SEMANTIC_THRESHOLD=${SEMANTIC_THRESHOLD:-0.92}
+      - DATA_DIR=/data
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:ro
+      - shared_data:/data
+      - ./data/models:/app/data/models:ro
+      - ./tests:/app/tests:ro
+    restart: unless-stopped
+    network_mode: host
+
+  memory:
+    build:
+      context: .
+      dockerfile: memory/Dockerfile
+    dns:
+      - 223.5.5.5
+      - 8.8.8.8
+    environment:
+      - http_proxy=${http_proxy:-}
+      - https_proxy=${https_proxy:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENAI_BASE_URL=${OPENAI_BASE_URL:-}
+      - VLM_BACKEND=${VLM_BACKEND:-openai}
+      - VLM_BASE_URL=${VLM_BASE_URL}
+      - LOCAL_VLM_MODEL=${LOCAL_VLM_MODEL:-qwen-vl}
+      - POLL_INTERVAL=${POLL_INTERVAL:-1}
+      - DATA_DIR=/data
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - HARNESS_DEFAULT_BACKEND=${HARNESS_DEFAULT_BACKEND:-openai}
+      - HARNESS_CACHE_TTL=${HARNESS_CACHE_TTL:-300}
+      - HARNESS_RATE_LIMIT_RPM=${HARNESS_RATE_LIMIT_RPM:-10}
+      - HARNESS_CIRCUIT_BREAKER_THRESHOLD=${HARNESS_CIRCUIT_BREAKER_THRESHOLD:-5}
+      - HARNESS_MAX_RETRIES=${HARNESS_MAX_RETRIES:-1}
+      - CLASSIFY_MODEL=${CLASSIFY_MODEL:-}
+    volumes:
+      - shared_data:/data
+      - ./data/models:/app/data/models:ro
+      - ./tests:/app/tests:ro
+    restart: unless-stopped
+    depends_on:
+      - capture
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    dns:
+      - 223.5.5.5
+      - 8.8.8.8
+    ports:
+      - "${WEB_PORT:-8000}:8000"
+    environment:
+      - http_proxy=${http_proxy:-}
+      - https_proxy=${https_proxy:-}
+      - DATA_DIR=/data
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENAI_BASE_URL=${OPENAI_BASE_URL:-}
+      - HARNESS_DEFAULT_BACKEND=${HARNESS_DEFAULT_BACKEND:-openai}
+      - HARNESS_CACHE_TTL=${HARNESS_CACHE_TTL:-300}
+      - HARNESS_RATE_LIMIT_RPM=${HARNESS_RATE_LIMIT_RPM:-10}
+      - HARNESS_MAX_RETRIES=${HARNESS_MAX_RETRIES:-1}
+      - CLASSIFY_MODEL=${CLASSIFY_MODEL:-}
+    volumes:
+      - shared_data:/data
+      - ./data/models:/app/data/models:ro
+      - ./tests:/app/tests:ro
+    restart: unless-stopped
+    depends_on:
+      - memory
+
+volumes:
+  shared_data:

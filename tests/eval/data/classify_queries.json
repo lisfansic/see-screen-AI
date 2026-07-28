@@ -1,0 +1,27 @@
+[
+  {"query":"今天做了什么","intents":["general"]},
+  {"query":"你好","intents":["general"]},
+  {"query":"帮我看看","intents":["general"]},
+
+  {"query":"昨天做了什么","intents":["time_ref"]},
+  {"query":"3天前写了什么代码","intents":["time_ref"]},
+  {"query":"上周五的总结","intents":["time_ref"]},
+
+  {"query":"那个bug后来修好了吗","intents":["semantic"]},
+  {"query":"搜索一下关于Python项目的内容","intents":["semantic"]},
+  {"query":"找一下那个错误日志","intents":["semantic"]},
+
+  {"query":"今天编程多久","intents":["stats"]},
+  {"query":"今天的focus_score是多少","intents":["stats"]},
+
+  {"query":"上周总结","intents":["cold"]},
+  {"query":"最近7天的活动概况","intents":["cold"]},
+
+  {"query":"统计一下最近30天的活动分布","intents":["stats","cold"]},
+  {"query":"这周和上周对比效率如何","intents":["stats","cold","time_ref"]},
+  {"query":"昨天和上周对比编程时间","intents":["time_ref","stats","cold"]},
+  {"query":"上周找bug花了多少时间","intents":["time_ref","semantic"]},
+  {"query":"搜索一下最近两次的会议内容","intents":["semantic","time_ref"]},
+  {"query":"刚才那件事后来怎么样了","intents":["semantic"]},
+  {"query":"分析一下我的工作模式","intents":["cold","stats"]}
+]

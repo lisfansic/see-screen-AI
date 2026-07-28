@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>see-screen-AI 项目概述</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({startOnLoad:true,theme:"neutral",securityLevel:"loose",fontFamily:"sans-serif"});
+</script>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans SC",sans-serif}
+.mermaid-wrap{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:20px;overflow-x:auto}
+.section-card{scroll-margin-top:80px}
+.card-body h4{margin-top:16px;margin-bottom:6px;font-weight:600;color:#1e293b}
+.card-body ul{list-style:disc;padding-left:20px;margin:6px 0;color:#475569}
+.card-body li{margin:3px 0}
+pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.75rem;background:#1e293b;color:#e2e8f0;padding:12px 16px;border-radius:8px;overflow-x:auto}
+table{font-size:0.8rem;border-collapse:collapse}
+table th{background:#f1f5f9;font-weight:600;text-align:left;padding:6px 12px;border:1px solid #e2e8f0}
+table td{padding:6px 12px;border:1px solid #e2e8f0}
+.highlight{background:linear-gradient(135deg,#f0f9ff,#e0f2fe);border-left:4px solid #0ea5e9}
+.suggestion-crit{background:#fef2f2;border-left:4px solid #ef4444}
+.suggestion-imp{background:#fffbeb;border-left:4px solid #f59e0b}
+.suggestion-nice{background:#f0fdf4;border-left:4px solid #22c55e}
+</style>
+</head>
+<body class="bg-stone-50 text-slate-800">
+
+<div class="max-w-5xl mx-auto px-4 py-10 space-y-14">
+
+<!-- ========================= COVER ========================= -->
+<header class="space-y-4 pb-8 border-b border-slate-200">
+<h1 class="text-4xl font-bold text-slate-900">see-screen-AI</h1>
+<p class="text-lg text-slate-500">隐私优先的桌面屏幕感知 Agent</p>
+<div class="flex flex-wrap gap-2 pt-2">
+<span class="bg-slate-100 text-slate-700 text-xs px-3 py-1 rounded-full">Python 3.12</span>
+<span class="bg-blue-100 text-blue-700 text-xs px-3 py-1 rounded-full">FastAPI</span>
+<span class="bg-amber-100 text-amber-700 text-xs px-3 py-1 rounded-full">Svelte 5</span>
+<span class="bg-emerald-100 text-emerald-700 text-xs px-3 py-1 rounded-full">Docker Compose</span>
+<span class="bg-purple-100 text-purple-700 text-xs px-3 py-1 rounded-full">ONNX Runtime</span>
+<span class="bg-rose-100 text-rose-700 text-xs px-3 py-1 rounded-full">Faiss</span>
+</div>
+<p class="text-slate-600 leading-relaxed mt-4">
+see-screen-AI 是一个桌面级屏幕感知工具。它定时截取屏幕，通过三级去重筛选新画面，用 VLM（视觉语言模型）分析你的活动，自动生成时间线、每日总结和专注度评估，并提供一个带分层记忆的 AI 对话界面——全部在本地运行，隐私优先。
+</p>
+<p class="text-sm text-slate-400">最后更新：2026-07-15 · 约 22,000 行代码 · 11 张数据表 · 167 个测试通过</p>
+</header>
+
+<!-- ========================= 1. 架构总览 ========================= -->
+<section class="section-card" id="architecture">
+<h2 class="text-2xl font-bold text-slate-900 mb-4">架构总览</h2>
+<p class="text-slate-600 mb-6">系统由三个 Docker 容器组成，通过 SQLite 共享数据库和主机目录 bind mount 通信：</p>
+<div class="mermaid-wrap">graph TB
+  subgraph Docker Compose
+    C[" capture "]
+    M[" memory "]
+    W[" web "]
+  end
+
+  X["X11 Socket /tmp/.X11-unix"] -.-> C
+  C -- "events table (pending)" --- M
+  M -- "activities / summaries tables" --- W
+  W -- "chat_messages table" --- M
+
+  C -- read/write --> DB
+  M -- read/write --> DB
+  W -- read/write --> DB
+
+  DB[" /data/see-screen.db<br/>SQLite WAL mode "]
+  MODELS[" /app/data/models/<br/>Host bind mount :ro "]
+
+  C -.-> MODELS
+  M -.-> MODELS
+  W -.-> MODELS
+
+  style C fill:#dbeafe,stroke:#3b82f6
+  style M fill:#d1fae5,stroke:#10b981
+  style W fill:#fef3c7,stroke:#f59e0b
+  style DB fill:#f1f5f9,stroke:#64748b
+  style MODELS fill:#f1f5f9,stroke:#64748b
+</div>
+<div class="grid grid-cols-3 gap-4 mt-6 text-sm">
+<div class="bg-blue-50 p-4 rounded-lg border border-blue-100">
+<h3 class="font-bold text-blue-800 mb-2">📷 Capture</h3>
+<ul class="text-blue-700 space-y-1"><li>5 秒间隔截取屏幕</li><li>三级去重级联过滤</li><li>写入 pending 事件</li><li>ONNX MobileCLIP-S0</li></ul></div>
+<div class="bg-emerald-50 p-4 rounded-lg border border-emerald-100">
+<h3 class="font-bold text-emerald-800 mb-2">🧠 Memory</h3>
+<ul class="text-emerald-700 space-y-1"><li>轮询 pending 事件</li><li>VLM 分析+分类</li><li>活动聚合+扩展</li><li>每日/周/月总结</li></ul></div>
+<div class="bg-amber-50 p-4 rounded-lg border border-amber-100">
+<h3 class="font-bold text-amber-800 mb-2">🌐 Web</h3>
+<ul class="text-amber-700 space-y-1"><li>FastAPI REST API</li><li>Svelte 5 前端</li><li>CLI 工具 (click+rich)</li><li>AI 对话 + 记忆系统</li></ul></div>
+</div>
+</section>
+
+<!-- ========================= 2. 数据流水线 ========================= -->
+<section class="section-card" id="pipeline">
+<h2 class="text-2xl font-bold text-slate-900 mb-4">数据流水线</h2>
+<p class="text-slate-600 mb-6">从截图到活动展示的完整流程：</p>
+<div class="mermaid-wrap">sequenceDiagram
+  participant C as Capture
+  participant DB as SQLite
+  participant M as Memory
+  participant V as VLM
+  participant A as Activity
+  participant W as Web
+
+  loop Every 5s
+    C->>C: screen grab (mss)
+    C->>C: pHash dedup
+    C->>C: Histogram dedup
+    C->>C: CLIP embedding dedup
+    alt New screen
+      C->>DB: INSERT events (pending)
+      C-->>M: (wakes up on next poll)
+    end
+  end
+
+  loop Every 1s
+    M->>DB: SELECT pending events
+    DB-->>M: events
+    M->>M: claim (pending→processing)
+    M->>V: analyze screenshot
+    V-->>M: activity + description
+    M->>M: write description (processing→analyzed)
+    M->>A: merge into activity session
+    M->>DB: UPDATE (analyzed→done)
+    alt Static screen >5s
+      M->>DB: UPDATE activity end_ts = now
+    end
+  end
+
+  W->>DB: SELECT activities
+  DB-->>W: activity sessions
+  W-->>User: render timeline
+
+  User->>W: chat query
+  W->>M: classify intent (LLM)
+  W->>DB: SELECT by time/semantic
+  W-->>User: answer with context
+</div>
+</section>
+
+<!-- ========================= 3. Capture ========================= -->
+<section class="section-card" id="capture">
+<h2 class="text-2xl font-bold text-slate-900 mb-4">Capture 容器</h2>
+<p class="text-slate-600 mb-4">截图服务，全量 Python 实现，零系统级依赖。</p>
+<div class="grid grid-cols-2 gap-6">
+<div>
+<h3 class="font-bold mb-2">三级去重级联</h3>
+<div class="mermaid-wrap">flowchart LR
+  A["screen grab"] --> B["pHash<br/>Hamming ≤ 8"]
+  B -- "new" --> C["Histogram<br/>cosine ≥ .95"]
+  B -- "dup" --> A
+  C -- "new" --> D["CLIP Embedding<br/>cosine ≥ .92"]
+  C -- "dup" --> A
+  D -- "new" --> E["SAVE event + PNG"]
+  D -- "dup" --> A
+  style A fill:#dbeafe
+  style E fill:#d1fae5
+</div>
+</div>
+<div>
+<h3 class="font-bold mb-2">关键参数</h3>
+<table>
+<tr><th>参数</th><th>默认值</th><th>说明</th></tr>
+<tr><td>CAPTURE_INTERVAL</td><td>5s</td><td>截图间隔</td></tr>
+<tr><td>PHASH_THRESHOLD</td><td>8</td><td>感知哈希汉明距离阈值</td></tr>
+<tr><td>HIST_THRESHOLD</td><td>0.95</td><td>直方图余弦相似度阈值</td></tr>
+<tr><td>SEMANTIC_THRESHOLD</td><td>0.92</td><td>CLIP 向量余弦相似度阈值</td></tr>
+</table>
+<p class="mt-4 text-sm text-slate-500">MobileCLIP-S0 ONNX 模型（~44MB），256 维嵌入。</p>
+</div>
+</div>
+</section>
+
+<!-- ========================= 4. Memory ========================= -->
+<section class="section-card" id="memory">
+<h2 class="text-2xl font-bold text-slate-900 mb-4">Memory 容器</h2>
+<p class="text-slate-600 mb-6">核心分析引擎，轮询事件、调用 VLM、聚合活动。</p>
+
+<h3 class="font-bold text-lg mb-3">事件状态机</h3>
+<div class="mermaid-wrap">flowchart LR
+  PENDING -->|claim| PROCESSING
+  PROCESSING -->|VLM success| ANALYZED
+  PROCESSING -->|VLM fail| FAILED
+  ANALYZED -->|merge done| DONE
+  ANALYZED -->|boot reset| PENDING
+  PROCESSING -->|boot reset| PENDING
+  style PENDING fill:#fef3c7
+  style DONE fill:#d1fae5
+  style FAILED fill:#fee2e2
+</div>
+
+<h3 class="font-bold text-lg mb-3 mt-8">活动静态扩展</h3>
+<p class="text-slate-600 mb-4">当屏幕静止时（capture 去重不再产新事件），Memory 每 CAPTURE_INTERVAL 秒检查最近活动的 end_ts 是否需要延长。避免离开电脑后活动时长偏短的问题。</p>
+
+<h3 class="font-bold text-lg mb-3 mt-8">Embedding 生成</h3>
+<p class="text-slate-600 mb-4">BAAI/bge-small-zh-v1.5 ONNX FP16 模型（~46MB，512 维）。Poll loop 每 3 圈自动扫描无 embedding 的活动并编码，增量入库。Faiss IndexIDMap(IndexFlatIP) 做搜索加速。结果精确（全量扫描），10 万条内 ~1ms。</p>
+</section>
+
+<!-- ========================= 5. LLM Harness ========================= -->
+<section class="section-card" id="harness">
+<h2 class="text-2xl font-bold text-slate-900 mb-4">LLM Harness 工程化层</h2>
+<p class="text-slate-600 mb-4">统一的 LLM 调用中间件，覆盖所有与 LLM 交互的工程化问题。</p>
+<div class="mermaid-wrap">flowchart TB
+  subgraph Harness
+    Analyze["analyze() entry"] --> Route["Task → Model Route"]
+    Route --> Retry["with_retry()"]
+    Retry --> CB["Circuit Breaker"]
+    CB --> RL["Rate Limiter"]
+    RL --> Backend["OpenAI / Local Backend"]
+    Backend --> Cost["CostTracker (SQLite)"]
+    Cost --> Cache["SemanticCache"]
+    Cache --> Validate["validate_and_repair()"]
+    Validate --> Return["BaseModel or str"]
+  end
+
+  Business["业务代码<br/>vlm.py / summarizer / chat"] --> Analyze
+
+  style Harness fill:#f0f9ff,stroke:#0ea5e9,stroke-dasharray:4
+</div>
+<table class="w-full mt-4">
+<tr><th>Task</th><th>默认模型</th><th>max_tokens</th><th>说明</th></tr>
+<tr><td>vlm_analyze</td><td>gpt-4o</td><td>512</td><td>屏幕 VLM 分析</td></tr>
+<tr><td>summarize</td><td>gpt-4o-mini</td><td>1024</td><td>生成每日/周总结</td></tr>
+<tr><td>classify</td><td>gpt-4o-mini</td><td>64</td><td>查询意图分类</td></tr>
+<tr><td>chat</td><td>gpt-4o</td><td>2048</td><td>对话回复</td></tr>
+</table>
+<p class="text-sm text-slate-500 mt-4">JSON schema 通过 system prompt 描述传给所有模型，兼容任意 OpenAI 兼容后端 — 不再依赖 response_format API 参数。</p>
+</section>
+
+<!-- ========================= 6. 分层记忆系统 ========================= -->
+<section class="section-card" id="memory-system">
+<h2 class="text-2xl font-bold text-slate-900 mb-4">分层记忆系统</h2>
+<p class="text-slate-600 mb-6">5 个 Phase 逐步构建的智能上下文管理：</p>
+<div class="mermaid-wrap">flowchart TB
+  Query["用户查询"] --> Classify["Phase 5: LLM 意图分类<br/>classify model"] --> Router
+
+  subgraph Router["Memory Manager (assemble_context)"]
+    L1["Layer 1: Hot Memory<br/>对话历史 + 今日活动"]
+    L2a["Layer 2a: Time Reference<br/>parse_time_reference()"]
+    L2b["Layer 2b: Semantic Search<br/>BGE + Faiss"]
+    L3["Layer 3: Cold Memory<br/>周/月总结"]
+  end
+
+  Router --> Truncate["裁枝 (max 8000 chars)"]
+  Truncate --> LLM["LLM 回复"]
+
+  style Classify fill:#fef3c7
+  style Truncate fill:#e0f2fe
+  style LLM fill:#d1fae5
+</div>
+
+<table class="w-full mt-6">
+<tr><th>Phase</th><th>内容</th><th>核心文件</th><th>状态</th></tr>
+<tr><td>1</td><td>对话记忆：chat_messages 表 + session_id</td><td>chat_memory.py</td><td class="text-emerald-600 font-bold">✓</td></tr>
+<tr><td>2</td><td>时间查询：昨天/上周/星期X 中文解析</td><td>time_parser.py</td><td class="text-emerald-600 font-bold">✓</td></tr>
+<tr><td>3</td><td>语义搜索：BGE embedding + Faiss 索引</td><td>embedding.py + vector_index.py</td><td class="text-emerald-600 font-bold">✓</td></tr>
+<tr><td>4</td><td>周期总结：每周一/每月 1 号自动生成</td><td>periodic_summarizer.py</td><td class="text-emerald-600 font-bold">✓</td></tr>
+<tr><td>5</td><td>智能路由：LLM 意图分类 + 按需激活层 + 上下文裁剪</td><td>manager.py</td><td class="text-emerald-600 font-bold">✓</td></tr>
+</table>
+
+<h3 class="font-bold text-lg mb-3 mt-8">意图分类结果示例</h3>
+<table class="w-full">
+<tr><th>用户输入</th><th>识别结果</th><th>激活的记忆层</th></tr>
+<tr><td>昨天和上周对比，编程多了吗</td><td>["time_ref", "stats"]</td><td>对话 + 时间查询 + 统计</td></tr>
+<tr><td>那个 bug 后来修好了吗</td><td>["semantic"]</td><td>对话 + 语义搜索</td></tr>
+<tr><td>搜索了一下文档，发现API变了</td><td>["general"]</td><td>对话 + 今日活动（用户描述、非查询）</td></tr>
+</table>
+<p class="text-sm text-slate-500 mt-2">分类模型可在 .env 中通过 CLASSIFY_MODEL 配置，留空则使用 gpt-4o-mini。</p>
+</section>
+
+<!-- ========================= 7. Web 容器 ========================= -->
+<section class="section-card" id="web">
+<h2 class="text-2xl font-bold text-slate-900 mb-4">Web 容器</h2>
+<h3 class="font-bold mb-3">API 端点</h3>
+<table class="w-full mb-6">
+<tr><th>端点</th><th>方法</th><th>说明</th></tr>
+<tr><td>/api/events</td><td>GET</td><td>事件分页列表</td></tr>
+<tr><td>/api/activities</td><td>GET</td><td>聚合活动列表</td></tr>
+<tr><td>/api/summaries</td><td>GET</td><td>每日总结</td></tr>
+<tr><td>/api/summaries/generate</td><td>POST</td><td>触发总结生成</td></tr>
+<tr><td>/api/chat</td><td>POST</td><td>LLM 对话（非流式）</td></tr>
+<tr><td>/api/chat/stream</td><td>POST</td><td>LLM 流式对话</td></tr>
+<tr><td>/api/chat/messages</td><td>GET</td><td>获取历史聊天记录</td></tr>
+</table>
+
+<h3 class="font-bold mb-3">前端组件树</h3>
+<div class="mermaid-wrap">flowchart TB
+  App[App.svelte] --> Sidebar["Sidebar<br/>日期导航 + 活动概览"]
+  App --> TodayPage["TodayPage"]
+  App --> ChatPanel["ChatPanel<br/>AI 对话 + 历史恢复"]
+
+  TodayPage --> DashboardHero["DashboardHero<br/>今日概览 + 活动统计"]
+  TodayPage --> TimelineStrip["TimelineStrip"]
+  TodayPage --> LetterCard["LetterCard<br/>每日总结"]
+  TodayPage --> TodoList["TodoList"]
+  TodayPage --> ChatPanel
+  TodayPage --> ScreenshotViewer["ScreenshotViewer<br/>大图浏览"]
+
+  TimelineStrip --> TimelineEvent["TimelineEvent<br/>单条活动卡片"]
+</div>
+</section>
+
+<!-- ========================= 8. 数据库 ========================= -->
+<section class="section-card" id="database">
+<h2 class="text-2xl font-bold text-slate-900 mb-4">数据库设计</h2>
+<p class="text-slate-600 mb-4">11 张表，全部通过 apply_schema() 在启动时自动创建（IF NOT EXISTS）。</p>
+<div class="mermaid-wrap">erDiagram
+  events { int id PK "自增"; text ts; text screenshot; text activity; text description; text status }
+  activities { int id PK; text start_ts; text end_ts; real duration_s; text activity; text event_ids }
+  summaries { int id PK; text date UNIQUE; int total_events; text summary; int focus_score }
+  periodic_summaries { int id PK; text period; text period_start; text period_end; text summary }
+  settings { text key PK; text value }
+  cost_log { int id PK; text task; text model; real cost_usd }
+  semantic_cache { text cache_key PK; blob embedding; text response }
+  summary_jobs { text date PK; text status }
+  chat_messages { int id PK; text session_id; text role; text content }
+  activity_embeddings { int activity_id PK; blob embedding; text model }
+  events }|--|| activities : ""
+</div>
+</section>
+
+<!-- ========================= 9. 共享模块 ========================= -->
+<section class="section-card" id="shared">
+<h2 class="text-2xl font-bold text-slate-900 mb-4">共享模块结构</h2>
+<pre>
+shared/db/
+  schema.py          ← 11 张表的 DDL + apply_schema()、容器共享卷
+
+shared/memory/       ← 分层记忆系统（Phase 1-5，同时被 memory 和 web 容器使用）
+  format.py          ← 时间格式化、时长中文显示
+  time_parser.py     ← 中文时间词解析（昨天/上周/星期X/N天前）
+  retrieval.py       ← 时间查询 + 语义搜索集成
+  embedding.py       ← BGE ONNX 模型封装（懒加载单例）
+  vector_index.py    ← Faiss IndexIDMap 封装（SQLite 双写 + 文件持久化）
+  manager.py         ← MemoryManager：意图分类 + 按需激活层 + 上下文裁剪
+
+shared/harness/      ← LLM 工程化层（所有容器共用）
+  harness.py         ← 统一入口、任务路由
+  backends/openai.py ← OpenAI 兼容后端、stream 支持
+  backends/local.py  ← Ollama 本地后端
+  structured.py      ← JSON Schema 校验 + 修复
+  retry.py           ← 指数退避 + 熔断器
+  rate_limit.py      ← 令牌桶限流
+  cache.py           ← 语义缓存（近似嵌入匹配）
+  cost.py            ← token 计数 + 成本跟踪
+  prompt.py          ← 模板管理（预留）
+  types.py           ← 类型定义 + 任务路由表
+</pre>
+</section>
+
+<!-- ========================= 10. 容器文件结构 ========================= -->
+<section class="section-card" id="containers">
+<h2 class="text-2xl font-bold text-slate-900 mb-4">容器内部结构</h2>
+<pre>
+capture/             ← 截图服务
+  src/main.py        ← 主循环、三级去重、事件写入
+  src/screen.py      ← macOS/Win 预留的截图抽象层
+  src/dedup.py       ← 三级去重流水线
+  src/embedding.py   ← MobileCLIP-S0 ONNX 封装、256 维嵌入
+  src/models.py      ← Event/EventCreate Pydantic 模型
+
+memory/              ← 分析引擎
+  src/main.py        ← 主循环、worker 线程池、状态机、活动扩展、embedding 生成、总结触发
+  src/vlm.py         ← VLM 调用封装
+  src/activity.py    ← 活动聚合器（5 分钟合并窗口）
+  src/summarizer.py  ← 每日总结生成（LLM）
+  src/periodic_summarizer.py  ← 周/月总结生成
+  src/models.py      ← VlmResult、DailySummary
+  src/event_status.py  ← 事件状态机（EventStatus、EventRepo）
+
+web/                 ← Web 服务
+  src/main.py        ← FastAPI 应用
+  src/db.py          ← SQLite 连接管理、connection() 上下文
+  src/config.py      ← Pydantic Settings
+  src/llm.py         ← 对话 + 上下文组装
+  src/chat_memory.py ← 聊天持久化
+  src/deps.py        ← FastAPI Depends 依赖注入
+  src/routers/       ← API 路由（events、activities、summaries、chat、settings）
+  cli/main.py        ← Click + Rich CLI
+  ui/src/lib/        ← Svelte 5 组件（~20 个 .svelte）
+</pre>
+</section>
+
+<!-- ========================= 11. 改进建议 ========================= -->
+<section class="section-card" id="suggestions">
+<h2 class="text-2xl font-bold text-slate-900 mb-8">改进建议</h2>
+
+<div class="space-y-6">
+
+<div class="suggestion-crit p-5 rounded-lg">
+<div class="flex items-start gap-3">
+<span class="text-red-500 font-bold text-sm shrink-0 mt-0.5">[高]</span>
+<div><h3 class="font-bold text-slate-900">意图分类的 validate_and_repair 实际不重试</h3>
+<p class="text-sm text-slate-600 mt-1">shared/harness/structured.py:validate_and_repair() 循环 3 次但每次都校验同一条 raw_content，没有真正调用 LLM 重试。改为在依赖管理器中真正重新调用 LLM 发送修复 Prompt。</p>
+<span class="text-xs text-slate-400">shared/harness/structured.py</span></div></div></div>
+
+<div class="suggestion-crit p-5 rounded-lg">
+<div class="flex items-start gap-3">
+<span class="text-red-500 font-bold text-sm shrink-0 mt-0.5">[高]</span>
+<div><h3 class="font-bold text-slate-900">Worker 线程隔离错误</h3>
+<p class="text-sm text-slate-600 mt-1">memory 容器的工作线程打开独立 SQLite 连接，但没有设置 row_factory。导致多个函数因 string 索引 vs tuple 索引错误。已部分修复（_embed_pending、_rebuild_from_db），但架构上需要统一。</p>
+<span class="text-xs text-slate-400">memory/src/main.py</span></div></div></div>
+
+<div class="suggestion-imp p-5 rounded-lg">
+<div class="flex items-start gap-3">
+<span class="text-amber-500 font-bold text-sm shrink-0 mt-0.5">[中]</span>
+<div><h3 class="font-bold text-slate-900">TestMainLoop 测试依赖于线程时序</h3>
+<p class="text-sm text-slate-600 mt-1">多个测试依赖 daemon worker 线程的完成时间，导致 2 个固定 flaky 测试。建议引入 threading.Event 或改用 subprocess 运行主循环。</p>
+<span class="text-xs text-slate-400">tests/test_memory_main.py</span></div></div></div>
+
+<div class="suggestion-imp p-5 rounded-lg">
+<div class="flex items-start gap-3">
+<span class="text-amber-500 font-bold text-sm shrink-0 mt-0.5">[中]</span>
+<div><h3 class="font-bold text-slate-900">validate_and_repair 不真正重试 LLM</h3>
+<p class="text-sm text-slate-600 mt-1">虽然写了循环 3 次，但每次只是重检验同一条响应文本，没重新调用LLM。真实修复需要返回一个 retry exception 让调用方重新发起 LLM 调用。</p>
+<span class="text-xs text-slate-400">shared/harness/structured.py</span></div></div></div>
+
+<div class="suggestion-imp p-5 rounded-lg">
+<div class="flex items-start gap-3">
+<span class="text-amber-500 font-bold text-sm shrink-0 mt-0.5">[中]</span>
+<div><h3 class="font-bold text-slate-900">Web 容器 API 缺乏速率限制</h3>
+<p class="text-sm text-slate-600 mt-1">/api/chat 和 /api/chat/stream 等端点没有速率限制。LLM 输出来自 HARNESS 侧的限流但 HTTP 层面没有保护。建议后端加 redis-based 或内存令牌桶。</p>
+<span class="text-xs text-slate-400">web/src/routers/</span></div></div></div>
+
+<div class="suggestion-imp p-5 rounded-lg">
+<div class="flex items-start gap-3">
+<span class="text-amber-500 font-bold text-sm shrink-0 mt-0.5">[中]</span>
+<div><h3 class="font-bold text-slate-900">前端错误处理薄弱</h3>
+<p class="text-sm text-slate-600 mt-1">ChatPanel 的 try/catch 空捕获错误，截图加载失败无视觉反馈。建议加入 toast 或加载态。</p>
+<span class="text-xs text-slate-400">web/ui/src/lib/ChatPanel.svelte</span></div></div></div>
+
+<div class="suggestion-nice p-5 rounded-lg">
+<div class="flex items-start gap-3">
+<span class="text-green-500 font-bold text-sm shrink-0 mt-0.5">[低]</span>
+<div><h3 class="font-bold text-slate-900">activityTypes.js 未与 Python Literal 同步</h3>
+<p class="text-sm text-slate-600 mt-1">前端 activity 类型定义与 Python memory/src/models.py:VlmResult.activity 的 Literal 独立维护。新增活动类型需要修改 2 处。</p>
+<span class="text-xs text-slate-400">web/ui/src/lib/activityTypes.js ↔ memory/src/models.py</span></div></div></div>
+
+<div class="suggestion-nice p-5 rounded-lg">
+<div class="flex items-start gap-3">
+<span class="text-green-500 font-bold text-sm shrink-0 mt-0.5">[低]</span>
+<div><h3 class="font-bold text-slate-900">数据库无迁移机制</h3>
+<p class="text-sm text-slate-600 mt-1">目前所有表都使用 IF NOT EXISTS。新增列不会自动迁移到已有表。未来需要的表变更需要手动 ALTER TABLE。</p>
+<span class="text-xs text-slate-400">shared/db/schema.py</span></div></div></div>
+
+<div class="suggestion-nice p-5 rounded-lg">
+<div class="flex items-start gap-3">
+<span class="text-green-500 font-bold text-sm shrink-0 mt-0.5">[低]</span>
+<div><h3 class="font-bold text-slate-900">TestEnsureTables::test_idempotent 过时</h3>
+<p class="text-sm text-slate-600 mt-1">测试断言 11 张表，但当初写的是 3 张。每次加表都需要手动更新它。</p>
+<span class="text-xs text-slate-400">tests/test_memory_main.py</span></div></div></div>
+
+</div>
+</section>
+
+<!-- ========================= 12. 项目统计 ========================= -->
+<section class="section-card" id="stats">
+<h2 class="text-2xl font-bold text-slate-900 mb-4">项目统计</h2>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+<div class="bg-slate-50 p-4 rounded-lg text-center border border-slate-200">
+<div class="text-2xl font-bold text-slate-800">21k+</div>
+<div class="text-xs text-slate-500">总代码行数</div></div>
+<div class="bg-slate-50 p-4 rounded-lg text-center border border-slate-200">
+<div class="text-2xl font-bold text-slate-800">.py × 34</div>
+<div class="text-xs text-slate-500">Python 模块</div></div>
+<div class="bg-slate-50 p-4 rounded-lg text-center border border-slate-200">
+<div class="text-2xl font-bold text-slate-800">.svelte × 18</div>
+<div class="text-xs text-slate-500">Svelte 组件</div></div>
+<div class="bg-slate-50 p-4 rounded-lg text-center border border-slate-200">
+<div class="text-2xl font-bold text-slate-800">167 ✅</div>
+<div class="text-xs text-slate-500">通过测试</div></div>
+</div>
+</section>
+
+</div>
+</body>
+</html>

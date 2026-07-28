@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"/>
+<title>see-screen-AI Eval — 2026-07-16</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body{max-width:1024px;margin:0 auto;padding:24px;font-family:system-ui,sans-serif;background:#f8fafc}
+table{width:100%;border-collapse:collapse;font-size:.8rem}
+th,td{padding:4px 8px;border:1px solid #e2e8f0;text-align:left}
+th{background:#f1f5f9;font-weight:600;position:sticky;top:0}
+tr:hover td{background:#f8fafc}
+pre{background:#1e293b;color:#e2e8f0;padding:16px;border-radius:8px;font-size:.75rem;overflow-x:auto}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.card{text-align:center;padding:16px;border:1px solid #e2e8f0;border-radius:8px;background:#fff}
+.card .num{font-size:1.8rem;font-weight:700}
+.section{margin:20px 0;padding:20px;border:1px solid #e2e8f0;border-radius:12px;background:#fff}
+h2{margin-top:0}
+</style>
+</head><body>
+<h1 class="text-2xl font-bold text-slate-900">see-screen-AI 评估报告</h1>
+<p class="text-slate-500 text-sm">2026-07-16 &middot; bash eval.sh</p>
+
+<div class="summary">
+<div class="card"><div class="num text-blue-600">8</div><div class="text-xs text-slate-500">测试模块</div></div>
+<div class="card"><div class="num text-emerald-600">7</div><div class="text-xs text-slate-500">通过</div></div>
+<div class="card"><div class="num text-red-600">1</div><div class="text-xs text-slate-500">失败</div></div>
+<div class="card"><div class="num text-slate-600">3</div><div class="text-xs text-slate-500">基准文件</div></div>
+</div>
+
+<div class="section">
+<h2 class="font-bold text-lg mb-3">Phase 1 — 函数级基准 (μs)</h2>
+<table><thead><tr>
+<th>测试</th><th class="text-right">Mean</th><th class="text-right">Median</th><th class="text-right">StdDev</th><th class="text-right">OPS</th><th class="text-right">Rounds</th>
+</tr></thead><tbody>
+<tr><td class="font-mono text-xs">test_bge_encode_batch</td><td class="text-right">2.5</td><td class="text-right">2.5</td><td class="text-right">0.1</td><td class="text-right">0</td><td class="text-right">5</td></tr><tr><td class="font-mono text-xs">test_bge_encode_medium</td><td class="text-right">0.2</td><td class="text-right">0.2</td><td class="text-right">0.0</td><td class="text-right">4</td><td class="text-right">5</td></tr><tr><td class="font-mono text-xs">test_bge_encode_short</td><td class="text-right">0.2</td><td class="text-right">0.2</td><td class="text-right">0.0</td><td class="text-right">4</td><td class="text-right">5</td></tr><tr><td class="font-mono text-xs">test_bge_load</td><td class="text-right">0.3</td><td class="text-right">0.2</td><td class="text-right">0.1</td><td class="text-right">4</td><td class="text-right">5</td></tr><tr><td class="font-mono text-xs">test_bge_serialize_roundtrip</td><td class="text-right">0.0</td><td class="text-right">0.0</td><td class="text-right">0.0</td><td class="text-right">59,683</td><td class="text-right">55368</td></tr><tr><td class="font-mono text-xs">test_cosine_similarity</td><td class="text-right">0.0</td><td class="text-right">0.0</td><td class="text-right">0.0</td><td class="text-right">14,607</td><td class="text-right">11949</td></tr><tr><td class="font-mono text-xs">test_dedup_pipeline</td><td class="text-right">3.6</td><td class="text-right">3.5</td><td class="text-right">0.3</td><td class="text-right">0</td><td class="text-right">5</td></tr><tr><td class="font-mono text-xs">test_faiss_add_batch</td><td class="text-right">0.0</td><td class="text-right">0.0</td><td class="text-right">0.0</td><td class="text-right">3,055</td><td class="text-right">2622</td></tr><tr><td class="font-mono text-xs">test_faiss_add_single</td><td class="text-right">0.0</td><td class="text-right">0.0</td><td class="text-right">0.0</td><td class="text-right">185,776</td><td class="text-right">95357</td></tr><tr><td class="font-mono text-xs">test_faiss_search_10k</td><td class="text-right">0.0</td><td class="text-right">0.0</td><td class="text-right">0.0</td><td class="text-right">372</td><td class="text-right">530</td></tr><tr><td class="font-mono text-xs">test_faiss_search_1k</td><td class="text-right">0.0</td><td class="text-right">0.0</td><td class="text-right">0.0</td><td class="text-right">10,618</td><td class="text-right">530</td></tr><tr><td class="font-mono text-xs">test_hamming_distance</td><td class="text-right">0.0</td><td class="text-right">0.0</td><td class="text-right">0.0</td><td class="text-right">209,679</td><td class="text-right">107852</td></tr><tr><td class="font-mono text-xs">test_histogram_single</td><td class="text-right">0.0</td><td class="text-right">0.0</td><td class="text-right">0.0</td><td class="text-right">12,530</td><td class="text-right">10541</td></tr><tr><td class="font-mono text-xs">test_phash_single</td><td class="text-right">0.0</td><td class="text-right">0.0</td><td class="text-right">0.0</td><td class="text-right">7,068</td><td class="text-right">1949</td></tr>
+</tbody></table>
+</div>
+
+<div class="section">
+<h2 class="font-bold text-lg mb-3">Phase 2 — 压力测试</h2>
+<pre class="bg-slate-900 text-green-300 text-xs p-3 rounded-lg overflow-x-auto">--- Phase 2 — Stress (memory) ---
+...                                                                      [100%]
+3 passed in 0.43s
+  ✅ PASS
+--- Phase 3 — Integration (memory) ---
+.....                                                                    [100%]
+5 passed in 0.62s
+  ✅ PASS
+--- Phase 4 — Intent Classification (web, timeout 600s) ---
+[memory] [classify] model=gpt-4o-mini query_len=6
+[memory] [classify] ok intents=['general'] latency=2152ms
+[memory] [classify] model=gpt-4o-mini query_len=2
+[memory] [classify] ok intents=['general'] latency=1824ms
+[memory] [classify] model=gpt-4o-mini query_len=4
+[memory] [classify] ok intents=['general'] latency=8241ms
+[memory] [classify] model=gpt-4o-mini query_len=6
+[memory] [classify] ok intents=['time_ref', 'semantic'] latency=4752ms
+[memory] [classify] model=gpt-4o-mini query_len=9
+[memory] [classify] ok intents=['time_ref', 'semantic'] latency=6283ms
+[memory] [classify] model=gpt-4o-mini query_len=6
+[memory] [classify] ok intents=['time_ref', 'cold'] latency=2176ms</pre>
+</div>
+
+<div class="section">
+<h2 class="font-bold text-lg mb-3">Phase 3 — 集成测试</h2>
+<pre class="bg-slate-900 text-green-300 text-xs p-3 rounded-lg overflow-x-auto">--- Phase 3 — Integration (memory) ---
+.....                                                                    [100%]
+5 passed in 0.62s
+  ✅ PASS
+--- Phase 4 — Intent Classification (web, timeout 600s) ---
+[memory] [classify] model=gpt-4o-mini query_len=6
+[memory] [classify] ok intents=['general'] latency=2152ms
+[memory] [classify] model=gpt-4o-mini query_len=2
+[memory] [classify] ok intents=['general'] latency=1824ms
+[memory] [classify] model=gpt-4o-mini query_len=4
+[memory] [classify] ok intents=['general'] latency=8241ms
+[memory] [classify] model=gpt-4o-mini query_len=6
+[memory] [classify] ok intents=['time_ref', 'semantic'] latency=4752ms
+[memory] [classify] model=gpt-4o-mini query_len=9
+[memory] [classify] ok intents=['time_ref', 'semantic'] latency=6283ms
+[memory] [classify] model=gpt-4o-mini query_len=6
+[memory] [classify] ok intents=['time_ref', 'cold'] latency=2176ms
+[memory] [classify] model=gpt-4o-mini query_len=11
+[memory] [classify] ok intents=['semantic'] latency=1883ms
+[memory] [classify] model=gpt-4o-mini query_len=17
+[memory] [classify] ok intents=['general'] latency=8209ms</pre>
+</div>
+
+<div class="section">
+<h2 class="font-bold text-lg mb-3">Phase 4 — 准确率</h2>
+<ul class="space-y-1">
+<li class="text-red-600 font-mono text-xs">[accuracy] intent_classify overall_accuracy=0.300 (6/20)</li><li class="text-slate-700 font-mono text-xs">[accuracy]           cold  precision=0.625  recall=0.833  f1=0.714</li><li class="text-slate-700 font-mono text-xs">[accuracy]        general  precision=0.273  recall=1.000  f1=0.429</li><li class="text-slate-700 font-mono text-xs">[accuracy]       semantic  precision=0.667  recall=0.667  f1=0.667</li><li class="text-slate-700 font-mono text-xs">[accuracy]          stats  precision=0.833  recall=0.833  f1=0.833</li><li class="text-slate-700 font-mono text-xs">[accuracy]       time_ref  precision=1.000  recall=0.714  f1=0.833</li><li class="text-slate-700 font-mono text-xs">[accuracy] summary_faithfulness=4</li><li class="text-slate-700 font-mono text-xs">[accuracy] summary_relevance=5</li><li class="text-slate-700 font-mono text-xs">[accuracy] summary_insight_depth=3</li><li class="text-slate-700 font-mono text-xs">[accuracy] judge_reasoning="总结基本忠实于数据，但专注度评分和效率评价未在数据中体现，深度分析较浅。"</li><li class="text-slate-700 font-mono text-xs">.[accuracy] poor_summary_relevance=1</li><li class="text-slate-700 font-mono text-xs">[accuracy] poor_summary_depth=1</li>
+</ul>
+</div>
+
+<div class="section">
+<h2 class="font-bold text-lg mb-3">完整日志</h2>
+<pre>--- Phase 1 — Dedup (capture) ---
+.....                                                                    [100%]
+Wrote benchmark data in: <_io.BufferedWriter name='/tmp/bench-dedup.json'>
+
+
+---------------------------------------------------------------------------------------------------------- benchmark: 5 tests ----------------------------------------------------------------------------------------------------------
+Name (time in us)                     Min                       Max                      Mean                  StdDev                    Median                     IQR             Outliers           OPS            Rounds  Iterations
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+test_hamming_distance              3.3920 (1.0)          2,304.6680 (1.30)             4.7692 (1.0)           11.1292 (1.0)              4.2960 (1.0)            0.2840 (1.0)      402;22284  209,679.2130 (1.0)      107852           1
+test_cosine_similarity            28.2960 (8.34)        12,183.7420 (6.85)            68.4606 (14.35)        334.0093 (30.01)           38.3260 (8.92)          10.0883 (35.52)     102;1615   14,606.9395 (0.07)      11949           1
+test_histogram_single             60.2080 (17.75)        6,836.6020 (3.85)            79.8111 (16.73)         89.0841 (8.00)            72.0260 (16.77)          3.6910 (13.00)     150;2115   12,529.5888 (0.06)      10541           1
+test_phash_single                 92.6190 (27.31)        1,778.0180 (1.0)            141.4894 (29.67)         73.8166 (6.63)           124.0970 (28.89)         22.5973 (79.57)      129;220    7,067.6674 (0.03)       1949           1
+test_dedup_pipeline        3,249,551.1850 (>1000.0)  3,987,145.3120 (>1000.0)  3,576,887.9106 (>1000.0)  313,006.8441 (>1000.0)  3,477,250.7140 (>1000.0)  530,319.1163 (>1000.0)        2;0        0.2796 (0.00)          5           1
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Legend:
+  Outliers: 1 Standard Deviation from Mean; 1.5 IQR (InterQuartile Range) from 1st Quartile and 3rd Quartile.
+  OPS: Operations Per Second, computed as 1 / Mean
+5 passed in 31.52s
+  ✅ PASS
+--- Phase 1 — BGE Embedding (memory) ---
+.....                                                                    [100%]
+Wrote benchmark data in: <_io.BufferedWriter name='/tmp/bench-bge.json'>
+
+
+------------------------------------------------------------------------------------------------------------ benchmark: 5 tests ------------------------------------------------------------------------------------------------------------
+Name (time in us)                           Min                       Max                      Mean                  StdDev                    Median                     IQR            Outliers          OPS            Rounds  Iterations
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+test_bge_serialize_roundtrip             9.9560 (1.0)          7,133.4460 (1.0)             16.7552 (1.0)           62.6801 (1.0)             13.1620 (1.0)            4.6855 (1.0)      181;3358  59,682.8057 (1.0)       55368           1
+test_bge_load                      167,869.3140 (>1000.0)    445,988.1380 (62.52)      251,041.6734 (>1000.0)  111,672.2987 (>1000.0)    203,020.2260 (>1000.0)   95,999.1537 (>1000.0)       1;1       3.9834 (0.00)          5           1
+test_bge_encode_short              186,836.6820 (>1000.0)    261,628.7060 (36.68)      227,803.3190 (>1000.0)   26,765.3132 (427.01)     229,412.1400 (>1000.0)   24,023.9173 (>1000.0)       2;0       4.3898 (0.00)          5           1
+test_bge_encode_medium             205,078.2260 (>1000.0)    312,881.4260 (43.86)      240,033.1620 (>1000.0)   42,985.6948 (685.80)     222,318.5180 (>1000.0)   46,650.6735 (>1000.0)       1;0       4.1661 (0.00)          5           1
+test_bge_encode_batch            2,383,603.2690 (>1000.0)  2,599,433.2390 (364.40)   2,496,963.6590 (>1000.0)   89,658.6161 (>1000.0)  2,537,085.2540 (>1000.0)  141,210.0257 (>1000.0)       2;0       0.4005 (0.00)          5           1
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Legend:
+  Outliers: 1 Standard Deviation from Mean; 1.5 IQR (InterQuartile Range) from 1st Quartile and 3rd Quartile.
+  OPS: Operations Per Second, computed as 1 / Mean
+5 passed in 27.33s
+  ✅ PASS
+--- Phase 1 — Faiss Search (memory) ---
+....                                                                     [100%]
+Wrote benchmark data in: <_io.BufferedWriter name='/tmp/bench-faiss.json'>
+
+
+----------------------------------------------------------------------------------------------- benchmark: 4 tests ----------------------------------------------------------------------------------------------
+Name (time in us)              Min                    Max                  Mean                StdDev                Median                   IQR            Outliers           OPS            Rounds  Iterations
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+test_faiss_add_single       1.8000 (1.0)      54,822.3820 (30.46)        5.3828 (1.0)        207.1696 (1.86)         3.8910 (1.0)          0.9480 (1.0)       18;8408  185,776.3717 (1.0)       95357           1
+test_faiss_search_1k       37.0960 (20.61)     9,171.2910 (5.10)        94.1823 (17.50)      541.6290 (4.85)        40.6210 (10.44)        2.1980 (2.32)         7;55   10,617.7099 (0.06)        530           1
+test_faiss_add_batch      213.4320 (118.57)    1,799.5920 (1.0)        327.2849 (60.80)      111.6580 (1.0)        290.5920 (74.68)       34.0000 (35.86)     208;485    3,055.4419 (0.02)       2622           1
+test_faiss_search_10k     944.8560 (524.92)   14,289.4100 (7.94)     2,688.8738 (499.53)   2,296.9842 (20.57)    1,551.6295 (398.77)   2,006.2240 (>1000.0)     91;58      371.9029 (0.00)        530           1
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Legend:
+  Outliers: 1 Standard Deviation from Mean; 1.5 IQR (InterQuartile Range) from 1st Quartile and 3rd Quartile.
+  OPS: Operations Per Second, computed as 1 / Mean
+4 passed in 6.09s
+  ✅ PASS
+--- Phase 2 — Stress (memory) ---
+...                                                                      [100%]
+3 passed in 0.43s
+  ✅ PASS
+--- Phase 3 — Integration (memory) ---
+.....                                                                    [100%]
+5 passed in 0.62s
+  ✅ PASS
+--- Phase 4 — Intent Classification (web, timeout 600s) ---
+[memory] [classify] model=gpt-4o-mini query_len=6
+[memory] [classify] ok intents=['general'] latency=2152ms
+[memory] [classify] model=gpt-4o-mini query_len=2
+[memory] [classify] ok intents=['general'] latency=1824ms
+[memory] [classify] model=gpt-4o-mini query_len=4
+[memory] [classify] ok intents=['general'] latency=8241ms
+[memory] [classify] model=gpt-4o-mini query_len=6
+[memory] [classify] ok intents=['time_ref', 'semantic'] latency=4752ms
+[memory] [classify] model=gpt-4o-mini query_len=9
+[memory] [classify] ok intents=['time_ref', 'semantic'] latency=6283ms
+[memory] [classify] model=gpt-4o-mini query_len=6
+[memory] [classify] ok intents=['time_ref', 'cold'] latency=2176ms
+[memory] [classify] model=gpt-4o-mini query_len=11
+[memory] [classify] ok intents=['semantic'] latency=1883ms
+[memory] [classify] model=gpt-4o-mini query_len=17
+[memory] [classify] ok intents=['general'] latency=8209ms
+[memory] [classify] model=gpt-4o-mini query_len=9
+[memory] [classify] ok intents=['general', 'semantic'] latency=3293ms
+[memory] [classify] model=gpt-4o-mini query_len=6
+[memory] [classify] ok intents=['stats', 'cold', 'general'] latency=1778ms
+[memory] [classify] model=gpt-4o-mini query_len=17
+[memory] [classify] ok intents=['stats', 'general'] latency=2245ms
+[memory] [classify] model=gpt-4o-mini query_len=4
+[memory] [classify] ok intents=['cold', 'general'] latency=6466ms
+[memory] [classify] model=gpt-4o-mini query_len=9
+[memory] [classify] ok intents=['cold'] latency=7605ms
+[memory] [classify] model=gpt-4o-mini query_len=14
+[memory] [classify] ok intents=['stats', 'cold'] latency=2143ms
+[memory] [classify] model=gpt-4o-mini query_len=11
+[memory] [classify] ok intents=['stats', 'cold'] latency=26400ms
+[memory] [classify] model=gpt-4o-mini query_len=11
+[memory] [classify] ok intents=['time_ref', 'stats'] latency=1558ms
+[memory] [classify] model=gpt-4o-mini query_len=12
+[memory] [classify] ok intents=['time_ref', 'stats'] latency=2294ms
+[memory] [classify] model=gpt-4o-mini query_len=13
+[memory] [classify] ok intents=['cold', 'general', 'semantic'] latency=2365ms
+[memory] [classify] model=gpt-4o-mini query_len=11
+[memory] [classify] ok intents=['general', 'semantic'] latency=22320ms
+[memory] [classify] model=gpt-4o-mini query_len=10
+
+[accuracy] intent_classify overall_accuracy=0.300 (6/20)
+[accuracy]           cold  precision=0.625  recall=0.833  f1=0.714
+[accuracy]        general  precision=0.273  recall=1.000  f1=0.429
+[accuracy]       semantic  precision=0.667  recall=0.667  f1=0.667
+[accuracy]          stats  precision=0.833  recall=0.833  f1=0.833
+[accuracy]       time_ref  precision=1.000  recall=0.714  f1=0.833
+[memory] [classify] ok intents=['cold', 'general'] latency=6481ms
+F
+=================================== FAILURES ===================================
+______________ TestIntentClassifyAccuracy.test_classify_accuracy _______________
+/home/gw/projects/see-screen-AI/tests/eval/accuracy/test_intent_classify.py:63: in test_classify_accuracy
+    ???
+E   AssertionError: intent classify accuracy too low: 0.3
+E   assert 0.3 > 0.5
+=============================== warnings summary ===============================
+tests/eval/accuracy/test_intent_classify.py::TestIntentClassifyAccuracy::test_classify_accuracy
+  /app/web/src/config.py:4: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class Settings(BaseSettings):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/eval/accuracy/test_intent_classify.py::TestIntentClassifyAccuracy::test_classify_accuracy
+1 failed, 1 warning in 120.71s (0:02:00)
+
+  ❌ FAIL
+--- Phase 4 — Semantic Search (web) ---
+.                                                                        [100%]
+=============================== warnings summary ===============================
+tests/eval/accuracy/test_semantic_search.py::TestSemanticSearchAccuracy::test_semantic_search_recall_at_3
+  /app/web/src/config.py:4: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class Settings(BaseSettings):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 1 warning in 11.15s
+  ✅ PASS
+--- Phase 4 — Summary Quality (web, timeout 120s) ---
+[accuracy] summary_faithfulness=4
+[accuracy] summary_relevance=5
+[accuracy] summary_insight_depth=3
+[accuracy] judge_reasoning="总结基本忠实于数据，但专注度评分和效率评价未在数据中体现，深度分析较浅。"
+.[accuracy] poor_summary_relevance=1
+[accuracy] poor_summary_depth=1
+.
+=============================== warnings summary ===============================
+tests/eval/accuracy/test_summary_quality.py::TestSummaryQuality::test_judge_daily_summary
+  /app/web/src/config.py:4: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class Settings(BaseSettings):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2 passed, 1 warning in 9.31s
+  ✅ PASS</pre>
+</div>
+
+<p class="text-xs text-slate-400 mt-4">tests/eval/reports/eval-2026-07-16.html</p>
+</body></html>
