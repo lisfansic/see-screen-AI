@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
@@ -37,9 +37,13 @@ async def serve_screenshot(filename: str):
     os.makedirs(SCREENSHOTS_DIR, exist_ok=True)
     decoded = unquote(filename)
     filepath = os.path.join(SCREENSHOTS_DIR, decoded)
-    if os.path.isfile(filepath):
-        return FileResponse(filepath)
-    return FileResponse(filepath, status_code=404)
+    real_root = os.path.realpath(SCREENSHOTS_DIR)
+    real_path = os.path.realpath(filepath)
+    if not real_path.startswith(real_root + os.sep) and real_path != real_root:
+        raise HTTPException(status_code=403, detail="Forbidden")
+    if os.path.isfile(real_path):
+        return FileResponse(real_path)
+    raise HTTPException(status_code=404, detail="Not found")
 
 
 STATIC_DIR = os.path.join(os.path.dirname(__file__), "..", "ui", "dist")

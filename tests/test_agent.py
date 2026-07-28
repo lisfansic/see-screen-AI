@@ -153,8 +153,9 @@ class TestAgentTools:
 class TestChatWithAgent:
     @patch('web.src.agent.agent.create_agent')
     def test_chat_with_context_uses_agent(self, mock_create_agent):
-        mock_executor = mock_create_agent.return_value
-        mock_executor.invoke.return_value = {"output": "今天你编程了3小时"}
+        mock_graph = mock_create_agent.return_value
+        from langchain_core.messages import AIMessage
+        mock_graph.invoke.return_value = {"messages": [AIMessage(content="今天你编程了3小时")]}
 
         from web.src.llm import chat_with_context
         result = chat_with_context("今天编程了多久")
@@ -164,14 +165,16 @@ class TestChatWithAgent:
 
     @patch('web.src.agent.agent.create_agent')
     def test_chat_stream_uses_agent(self, mock_create_agent):
-        mock_executor = mock_create_agent.return_value
-        mock_executor.stream.return_value = [
-            {"actions": [], "messages": []},
-            {"output": "今"},
-            {"output": "天"},
-            {"output": "编"},
-            {"output": "程了3小时"},
+        mock_graph = mock_create_agent.return_value
+        from langchain_core.messages import AIMessageChunk
+
+        chunks = [
+            (AIMessageChunk(content="今"), {}),
+            (AIMessageChunk(content="天"), {}),
+            (AIMessageChunk(content="编"), {}),
+            (AIMessageChunk(content="程了3小时"), {}),
         ]
+        mock_graph.stream.return_value = iter(chunks)
 
         from web.src.llm import chat_with_context_stream
         tokens = list(chat_with_context_stream("今天编程了多久"))
@@ -209,5 +212,11 @@ class TestAgentLoop:
 
         from web.src.agent.agent import create_agent
         agent = create_agent()
-        result = agent.invoke({"input": "今天编程了多久?"})
-        assert isinstance(result["output"], str)
+        result = agent.invoke({"messages": [{"role": "user", "content": "今天编程了多久?"}]})
+        messages = result["messages"]
+        last_content = ""
+        for msg in reversed(messages):
+            if isinstance(msg, AIMessage) and msg.content:
+                last_content = msg.content
+                break
+        assert isinstance(last_content, str)

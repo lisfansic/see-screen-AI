@@ -63,6 +63,12 @@ see-screen-AI is a three-container system that communicates via a shared SQLite 
 
 ---
 
+### UI Preview
+
+<img src="docs/images/ui.png" alt="see-screen-AI Web Dashboard" width="800">
+
+---
+
 ### Memory System: Three-Tier Architecture
 
 see-screen-AI implements a progressive memory system that compresses raw screen data through three tiers:
@@ -371,6 +377,12 @@ see-screen-AI 基于四项核心设计原则：
 | **Capture** | 持续屏幕捕获 + 三级去重 + 事件持久化 | python-mss, Pillow, ONNX Runtime (MobileCLIP-S0) |
 | **Memory** | VLM 截图分析 + 活动聚合 + 摘要生成 + 语义嵌入 | OpenAI/Ollama, BGE-small-zh-v1.5, Faiss |
 | **Web** | REST API + 网页仪表盘 + 命令行工具 + LLM 聊天 | FastAPI, Svelte 5, LangChain ReAct |
+
+---
+
+### 界面预览
+
+<img src="docs/images/ui.png" alt="see-screen-AI Web 仪表盘" width="800">
 
 ---
 

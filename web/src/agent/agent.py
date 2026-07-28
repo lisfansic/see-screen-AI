@@ -2,33 +2,45 @@
 from collections.abc import Generator
 from functools import lru_cache
 
-from langchain.agents import AgentExecutor, create_openai_tools_agent
+from langchain.agents import create_agent as create_langchain_agent
+from langchain_core.messages import AIMessage, AIMessageChunk
 from langchain_openai import ChatOpenAI
 
 from .tools import get_tools
-from .prompt import get_agent_prompt
+
+SYSTEM_PROMPT = """You are a desktop activity Q&A assistant. Users ask about their screen activity records, statistics, and daily schedules.
+
+Workflow:
+1. Analyze the user's question and determine what information you need
+2. In the first round, call ALL potentially relevant tools in parallel
+3. Review the returned data and decide if you can answer
+4. If data is empty, tell the user honestly
+5. If information is insufficient, call additional tools in a second round
+6. Answer in Chinese, be concise and accurate
+
+Never fabricate data. If you can't find it, say so."""
 
 
 @lru_cache(maxsize=1)
-def create_agent(model: str = "gpt-4o-mini", max_iterations: int = 2) -> AgentExecutor:
+def create_agent(model: str = "gpt-4o-mini"):
     tools = get_tools()
     llm = ChatOpenAI(model=model, temperature=0.1)
-    prompt = get_agent_prompt()
-    agent = create_openai_tools_agent(llm, tools, prompt)
-    return AgentExecutor(
-        agent=agent,
+    return create_langchain_agent(
+        model=llm,
         tools=tools,
-        max_iterations=max_iterations,
-        verbose=False,
-        handle_parsing_errors=True,
+        system_prompt=SYSTEM_PROMPT,
     )
 
 
 def run_agent(query: str) -> str:
     try:
         agent = create_agent()
-        result = agent.invoke({"input": query})
-        return result.get("output", "抱歉，无法获取回答内容")
+        result = agent.invoke({"messages": [{"role": "user", "content": query}]})
+        messages = result["messages"]
+        for msg in reversed(messages):
+            if isinstance(msg, AIMessage) and msg.content:
+                return msg.content
+        return "抱歉，无法获取回答内容"
     except Exception as e:
         return f"抱歉，处理请求时出错: {e}"
 
@@ -36,8 +48,11 @@ def run_agent(query: str) -> str:
 def stream_agent(query: str) -> Generator[str, None, None]:
     try:
         agent = create_agent()
-        for chunk in agent.stream({"input": query}):
-            if "output" in chunk:
-                yield chunk["output"]
+        for msg, _ in agent.stream(
+            {"messages": [{"role": "user", "content": query}]},
+            stream_mode="messages",
+        ):
+            if isinstance(msg, AIMessageChunk) and msg.content:
+                yield msg.content
     except Exception as e:
         yield f"抱歉，处理请求时出错: {e}"

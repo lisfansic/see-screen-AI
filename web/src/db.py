@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 import os
+import threading
 from contextlib import contextmanager
 from typing import Any, Iterator
 
@@ -9,6 +10,7 @@ from .config import settings
 from shared.db.schema import apply_schema
 
 _conn: sqlite3.Connection | None = None
+_conn_lock = threading.Lock()
 
 
 def _ensure_tables(conn: sqlite3.Connection) -> None:
@@ -19,10 +21,12 @@ def _ensure_tables(conn: sqlite3.Connection) -> None:
 def get_conn() -> sqlite3.Connection:
     global _conn
     if _conn is None:
-        db_path = os.path.join(settings.data_dir, "see-screen.db")
-        _conn = sqlite3.connect(db_path, check_same_thread=False)
-        _conn.row_factory = sqlite3.Row
-        _ensure_tables(_conn)
+        with _conn_lock:
+            if _conn is None:
+                db_path = os.path.join(settings.data_dir, "see-screen.db")
+                _conn = sqlite3.connect(db_path, check_same_thread=False)
+                _conn.row_factory = sqlite3.Row
+                _ensure_tables(_conn)
     return _conn
 
 

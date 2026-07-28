@@ -11,7 +11,7 @@ from .time_parser import TimeRange, parse_time_reference
 
 
 def _conn() -> sqlite3.Connection:
-    from web.src.db import get_conn
+    from shared.db.connection import get_conn
     return get_conn()
 
 
